@@ -1,0 +1,459 @@
+<title>Révision Atelier 3V1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: barre de thèmes collante + une page par thème (fiche de matière, puis questions) ; style « planche technique » */
+:root{
+  --paper:#eef3f7; --sheet:#ffffff; --ink:#13293d; --muted:#53687c; --line:#2f5f8a; --faint:#c3d2df;
+  --accent:#d4641f; --accent-soft:rgba(212,100,31,.15);
+  --good:#25744a; --good-soft:rgba(37,116,74,.15); --bad:#b3261e; --bad-soft:rgba(179,38,30,.13);
+  --warn-soft:rgba(212,160,31,.16); --hover:rgba(47,95,138,.10);
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0c1824; --sheet:#122333; --ink:#dce8f2; --muted:#93a9bc; --line:#7fb2df; --faint:#2c4660;
+  --accent:#f08a4b; --accent-soft:rgba(240,138,75,.2);
+  --good:#5cc58c; --good-soft:rgba(92,197,140,.17); --bad:#ff7a70; --bad-soft:rgba(255,122,112,.15);
+  --warn-soft:rgba(240,190,75,.15); --hover:rgba(127,178,223,.12); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0c1824; --sheet:#122333; --ink:#dce8f2; --muted:#93a9bc; --line:#7fb2df; --faint:#2c4660;
+  --accent:#f08a4b; --accent-soft:rgba(240,138,75,.2);
+  --good:#5cc58c; --good-soft:rgba(92,197,140,.17); --bad:#ff7a70; --bad-soft:rgba(255,122,112,.15);
+  --warn-soft:rgba(240,190,75,.15); --hover:rgba(127,178,223,.12); color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{width:100%;min-width:0;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+header.top{padding-top:26px;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:26px;line-height:1.15;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:64ch}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--faint);
+  display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--faint);border-radius:999px;white-space:nowrap;background:var(--sheet)}
+nav.tabs a:hover{border-color:var(--line)}
+nav.tabs a[aria-current="page"]{background:var(--line);color:var(--sheet);border-color:var(--line)}
+a{color:var(--line)}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 14px}
+button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--line);color:var(--sheet);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--sheet);border:1px solid var(--faint);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--line)}
+.card h3{font-family:var(--f-display);font-size:19px;margin:0}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px;margin-top:auto}
+.card.feature{border-color:var(--accent)}
+.mini{height:4px;background:var(--faint);border-radius:2px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent)}
+.pagehead{display:flex;flex-direction:column;gap:8px}
+.scorebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--f-mono);font-size:14px;font-variant-numeric:tabular-nums}
+.scorebar .meter{flex:1;min-width:120px;height:6px;background:var(--faint);border-radius:3px;overflow:hidden}
+.scorebar .meter i{display:block;height:100%;background:var(--accent);transition:width .3s}
+details.fiche{background:var(--sheet);border:1px solid var(--faint);border-radius:10px}
+details.fiche>summary{cursor:pointer;padding:14px 18px;font-family:var(--f-display);font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.fiche>summary::-webkit-details-marker{display:none}
+details.fiche>summary::after{content:"Masquer";font-family:var(--f-mono);font-size:12px;font-weight:400;color:var(--muted);align-self:center}
+details.fiche:not([open])>summary::after{content:"Afficher"}
+.fiche-body{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px;max-width:72ch}
+.fiche-body h3{font-family:var(--f-display);font-size:17px;margin:8px 0 0;color:var(--line)}
+.fiche-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
+.fiche-body p{margin:0}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--faint);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.key{background:var(--accent-soft);border-radius:6px;padding:10px 12px}
+.flag{background:var(--warn-soft);border-radius:6px;padding:10px 12px;font-size:14px}
+section.planche{background:var(--sheet);border:1px solid var(--faint);border-radius:10px;overflow:hidden}
+.planche-head{padding:16px 20px;border-bottom:1px solid var(--faint);display:flex;flex-direction:column;gap:6px}
+.planche-head h3{font-family:var(--f-display);font-size:21px;margin:0}
+.planche-head p{margin:0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:22px}
+.plan{padding:10px 12px;overflow-x:auto}
+.plan svg{display:block;width:100%;height:auto;min-width:300px}
+.plan.live svg{min-width:560px}
+.q{padding:18px 20px;border-top:1px solid var(--faint);display:flex;flex-direction:column;gap:10px}
+.planche .q:first-of-type{border-top:0}
+.q-head{display:flex;gap:10px;align-items:baseline}
+.q-num{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500;min-width:2.2em}
+.q-text{flex:1;min-width:0;font-weight:500}
+.q-pts{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.q-from{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.q .plan{border:1px dashed var(--faint);border-radius:8px;padding:6px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--faint);border-radius:6px;cursor:pointer}
+.opts label:hover{background:var(--hover)}
+.opts input{margin-top:4px;accent-color:var(--accent)}
+.opts label.ok{border-color:var(--good);background:var(--good-soft)}
+.opts label.no{border-color:var(--bad);background:var(--bad-soft)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num input{font:inherit;font-family:var(--f-mono);width:8em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink)}
+textarea{font:inherit;width:100%;min-height:90px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);resize:vertical;box-sizing:border-box}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted)}
+.fb{padding:10px 12px;border-radius:6px;font-size:14px}
+.fb.ok{background:var(--good-soft);border-left:3px solid var(--good)}
+.fb.no{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.fb.mid{background:var(--warn-soft);border-left:3px solid var(--accent)}
+.fb.model{background:var(--hover);border-left:3px solid var(--line)}
+.fb strong{display:block;margin-bottom:2px}
+.fb ul{margin:4px 0 0;padding-left:18px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* SVG */
+.s-wall{stroke:var(--ink);stroke-width:6;fill:none;stroke-linecap:square}
+.s-thin{stroke:var(--line);stroke-width:1.6;fill:none}
+.s-faint{stroke:var(--faint);stroke-width:1.2;fill:none}
+.s-dash{stroke:var(--line);stroke-width:1.6;fill:none;stroke-dasharray:10 6}
+.s-cl{stroke:var(--line);stroke-width:1.4;fill:none;stroke-dasharray:22 5 4 5}
+.s-fill{fill:var(--line);stroke:none}
+.s-ink{fill:var(--ink);stroke:none}
+.s-sheet{fill:var(--sheet);stroke:none}
+.s-box{fill:var(--sheet);stroke:var(--line);stroke-width:1.6}
+.s-txt{fill:var(--muted);font-family:var(--f-mono);font-size:12px}
+.s-lbl{fill:var(--ink);font-family:var(--f-mono);font-size:13px;font-weight:500}
+.s-dim{stroke:var(--accent);stroke-width:1.2;fill:none}
+.s-dimtxt{fill:var(--accent);font-family:var(--f-mono);font-size:13px;font-weight:500}
+.ha{fill:transparent;stroke:transparent;stroke-width:2}
+.live .hit{cursor:pointer}
+.live .hit:hover .ha{fill:var(--hover);stroke:var(--faint)}
+.hit.sel .ha{fill:var(--accent-soft);stroke:var(--accent)}
+.hit.good .ha{fill:var(--good-soft);stroke:var(--good)}
+.hit.badpick .ha{fill:var(--bad-soft);stroke:var(--bad)}
+.hit.missed .ha{fill:transparent;stroke:var(--good);stroke-dasharray:5 3}
+.static .hit{pointer-events:none}
+@media (prefers-reduced-motion: reduce){.scorebar .meter i{transition:none}}
+@media (max-width:520px){.q,.planche-head{padding-left:14px;padding-right:14px}}
+.spectres{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.spectres svg{width:100%;height:auto;background:var(--paper);border-radius:8px}
+.fiche-body ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Atelier de création sonore · 551-3V1 · Cégep Drummond</div>
+    <h1>Révision Atelier 3V1</h1>
+    <p class="lede">Toute la matière des notes de cours, en 7 thèmes : théorie du son, Schaeffer, paysage sonore, Truax, synthèse soustractive, AM / ring / FM et outils. Lis la fiche, puis réponds : chaque réponse est corrigée tout de suite. L'examen blanc mélange tous les thèmes.</p>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Thèmes"></nav>
+  <main id="view" class="wrap"></main>
+</div>
+<script>
+(function(){
+/* ============ spectres (SVG) ============ */
+function spectre(title,bars,maxF){
+  const W=300,H=130,x0=20,x1=290,y0=100;const X=f=>x0+(f/maxF)*(x1-x0);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><text class="s-lbl" x="${x0}" y="16">${title}</text><line class="s-thin" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}"/>`;
+  bars.forEach(([f,a,l,ghost])=>{const x=X(f);s+=ghost?`<line class="s-faint" stroke-dasharray="3 3" x1="${x}" y1="${y0}" x2="${x}" y2="${y0-a*70}"/>`:`<rect class="s-fill" x="${x-3}" y="${y0-a*70}" width="6" height="${a*70}"/>`;if(l)s+=`<text class="s-txt" x="${x}" y="${y0+16}" text-anchor="middle">${l}</text>`});
+  return s+`</svg>`;
+}
+const SPECTRES=`<div class="spectres">${spectre("AM · C=1000, M=400",[[600,.5,"600"],[1000,1,"1000"],[1400,.5,"1400"]],1800)}${spectre("Ring · C=1000, M=400",[[600,.5,"600"],[1000,1,"",1],[1400,.5,"1400"]],1800)}${spectre("FM · C=800, M=200",[[200,.18,"200"],[400,.35,"400"],[600,.6,"600"],[800,.8,"800"],[1000,.6,"1000"],[1200,.35,"1200"],[1400,.18,"1400"]],1600)}</div><p class="hint">Le pointillé du spectre ring montre la porteuse qui a disparu.</p>`;
+
+const MODULES=[
+{id:"theorie",title:"Théorie du son",short:"Théorie du son",blurb:"Onde, amplitude, période, fréquence, longueur d'onde, harmoniques, spectre, timbre.",
+fiche:`
+<h3>Qu'est-ce qu'un son ?</h3>
+<ul><li>Une <b>onde acoustique</b> : un ébranlement des molécules d'air qui se propage <b>de proche en proche</b>, comme des ronds dans l'eau.</li><li>Les molécules <b>oscillent sur place</b> (surpression, dépression). C'est la vibration qui voyage.</li><li>Il faut un <b>support</b> : gaz, liquide ou solide. Vitesse : <b>340 m/s dans l'air</b>, 1400 m/s dans l'eau (notes de cours).</li><li>Le micro a un <b>transducteur</b> qui change la pression en <b>tension électrique proportionnelle</b> (en mV). On regarde ce signal avec un <b>oscilloscope</b>.</li></ul>
+<h3>Les paramètres</h3>
+<div class="tbl"><table><tr><th>Paramètre</th><th>C'est quoi</th><th>Unité</th></tr>
+<tr><td>Amplitude</td><td>Ampleur des variations de pression = intensité. Mesurée au sonomètre.</td><td>dB SPL</td></tr>
+<tr><td>Période T</td><td>Durée d'un cycle</td><td>s</td></tr>
+<tr><td>Fréquence f</td><td>Nombre de cycles par seconde</td><td>Hz</td></tr>
+<tr><td>Longueur d'onde λ</td><td>Distance d'un cycle complet. Dépend du milieu.</td><td>m</td></tr></table></div>
+<p><b>T = 1 / f</b> · <b>λ = c / f</b> (dans l'air, c = 340 m/s). Ex. 340 Hz → λ = 1 m; 500 Hz → T = 2 ms.</p>
+<h3>Sons purs, complexes, Fourier</h3>
+<ul><li><b>Son pur</b> = une sinusoïde. <b>Son complexe</b> = plusieurs sinusoïdes superposées.</li><li><b>Fourier</b> : tout signal peut se décomposer en sinusoïdes. Et l'inverse : des sinusoïdes mélangées font un son complexe.</li><li><b>Fondamentale F0</b> = la fréquence la plus grave d'un son périodique. <b>Harmoniques</b> = multiples entiers : 2 F0, 3 F0… (pairs : 2, 4, 6 F0; impairs : 3, 5, 7 F0).</li><li><b>Spectre</b> = amplitude et fréquence de chaque sinusoïde (des raies). <b>Spectrogramme</b> = le spectre dans le temps.</li><li><b>Bruit</b> = son <b>apériodique</b>, contient toutes les fréquences (bruit blanc, rose, percussions).</li></ul>
+<h3>Timbre et formes d'onde</h3>
+<p>Le timbre est la sensation du spectre, la richesse harmonique. Elle dépend de la forme d'onde :</p>
+<div class="tbl"><table><tr><th>Onde</th><th>Contenu</th></tr><tr><td>Sinus</td><td>Son pur, aucune harmonique</td></tr><tr><td>Carrée</td><td>Harmoniques <b>impairs</b></td></tr><tr><td>Dent de scie</td><td><b>Tous</b> les harmoniques</td></tr></table></div>`,
+qs:[
+ {t:"mcq",q:"Quand un son se propage dans l'air, les molécules d'air :",o:["Voyagent de la source jusqu'à l'oreille","Oscillent sur place et transmettent la vibration de proche en proche","Restent immobiles","Se déplacent seulement dans les solides"],a:1,ex:"Les molécules bougent sur place, comme un bouchon sur l'eau. C'est la vibration qui voyage, de proche en proche."},
+ {t:"mcq",q:"Le son peut-il se propager dans le vide ?",o:["Oui, plus vite que dans l'air","Oui, mais moins fort","Non, il a besoin d'un support (gaz, liquide, solide)","Seulement les sons aigus"],a:2,ex:"Le son a besoin d'un milieu pour se propager : air, eau, métal, verre…"},
+ {t:"num",q:"Longueur d'onde d'un son de <b>170 Hz</b> dans l'air (c = 340 m/s) ?",a:2,tol:.01,unit:"m",pts:2,ex:"λ = c / f = 340 / 170 = 2 m."},
+ {t:"num",q:"Période d'un son de <b>250 Hz</b>, en millisecondes ?",a:4,tol:.01,unit:"ms",pts:2,ex:"T = 1 / f = 1 / 250 = 0,004 s = 4 ms."},
+ {t:"num",q:"Un son a une longueur d'onde de <b>0,5 m</b> dans l'air. Quelle est sa fréquence ?",a:680,tol:1,unit:"Hz",pts:2,ex:"f = c / λ = 340 / 0,5 = 680 Hz."},
+ {t:"num",q:"Longueur d'onde d'un son de <b>1000 Hz</b> dans l'air ?",a:.34,tol:.005,unit:"m",ex:"λ = 340 / 1000 = 0,34 m (34 cm)."},
+ {t:"mcq",q:"L'amplitude d'un son se mesure avec :",o:["Un oscilloscope, en Hz","Un sonomètre, en dB SPL","Un spectrogramme, en secondes","Un métronome, en BPM"],a:1,ex:"Le sonomètre donne des valeurs en dB SPL (Sound Pressure Level). En pratique, peu de sons dépassent 150 dB SPL."},
+ {t:"mcq",q:"Que dit le théorème de Fourier ?",o:["Le son voyage à 340 m/s","Tout signal peut être décomposé en une somme de sinusoïdes","Un son grave a une courte longueur d'onde","Le bruit n'a aucune fréquence"],a:1,ex:"Tout signal, peu importe sa forme, est une somme de sinusoïdes d'amplitudes et de fréquences précises. Et l'inverse est vrai."},
+ {t:"num",q:"F0 = 110 Hz. Quelle est la fréquence du <b>3<sup>e</sup> harmonique</b> (3 F0) ?",a:330,tol:0,unit:"Hz",ex:"3 × 110 = 330 Hz. Les harmoniques sont les multiples entiers de la fondamentale."},
+ {t:"mcq",q:"Une onde <b>carrée</b> de 100 Hz contient quelles fréquences ?",o:["100, 200, 300, 400 Hz…","100, 300, 500, 700 Hz…","100 Hz seulement","Toutes les fréquences"],a:1,ex:"L'onde carrée n'a que les harmoniques impairs : F0, 3 F0, 5 F0, 7 F0…"},
+ {t:"mcq",q:"Quelle forme d'onde contient <b>tous</b> les harmoniques, pairs et impairs ?",o:["Sinusoïdale","Carrée","Dent de scie","Aucune"],a:2,ex:"La dent de scie a des harmoniques de tous les rangs. Le sinus n'en a aucun, la carrée a seulement les impairs."},
+ {t:"mcq",q:"Le bruit est :",o:["Un son périodique avec une seule fréquence","Un son apériodique qui contient toutes les fréquences","Un son pur","Un son qui n'a pas d'amplitude"],a:1,ex:"Le bruit ne se répète pas (apériodique) et contient toutes les fréquences. Ex. bruit blanc, bruit rose, percussions à hauteur indéterminée."},
+ {t:"open",q:"Expliquez comment un microphone transforme le son en signal électrique.",pts:2,model:["Le micro contient un <b>transducteur</b> qui réagit aux variations de pression de l'air.","Il fournit une <b>tension électrique proportionnelle</b> à ces variations : c'est une transduction (énergie acoustique → électrique).","Le signal analogique est un <b>courant alternatif</b> continu dans le temps, en mV. On le visualise avec un <b>oscilloscope</b>."]}
+]},
+{id:"schaeffer",title:"Pierre Schaeffer et la musique concrète",short:"Schaeffer",blurb:"Sillon fermé, cloche coupée, écoute réduite, 4 écoutes, objet sonore, 7 critères.",
+fiche:`
+<h3>Les deux « erreurs » de 1948</h3>
+<ul><li><b>Sillon fermé</b> : un son bouclé sur lui-même est <b>isolé</b> de son contexte. Il devient un objet qu'on peut combiner avec d'autres sons.</li><li><b>Cloche coupée</b> : sans son <b>attaque</b>, une cloche sonne comme un <b>hautbois</b>. Le timbre ne dépend donc pas seulement des harmoniques.</li><li>Le génie de Schaeffer : réfléchir à ces erreurs. Le milieu des années 1950 était dominé par la musique <b>néo-sérielle</b>.</li></ul>
+<h3>Musique concrète (15 mai 1948)</h3>
+<ul><li>Compositeur instrumental : <b>abstrait → concret</b> (idée → sons).</li><li>Compositeur concret : <b>concret → abstrait</b> (sons → structure). Le schéma est inversé.</li><li>C'est une <b>démarche</b>, pas l'obligation d'utiliser seulement des sons enregistrés.</li></ul>
+<h3>Écoute réduite</h3>
+<ul><li>Recherche au <b>GRM</b> (Groupe de recherches musicales) dès <b>1958</b>.</li><li>Inspirée de <b>Husserl</b> et de la <b>réduction phénoménologique</b> : mettre de côté ce qu'on sait du son.</li><li>On écoute les <b>qualités internes</b> du son (texture, forme, matière), pas sa cause ni son sens.</li></ul>
+<h3>Les 4 écoutes</h3>
+<div class="tbl"><table><tr><th>Écoute</th><th>Ce qu'on fait</th></tr><tr><td>Écouter</td><td>Chercher la <b>cause</b>, la provenance</td></tr><tr><td>Ouïr</td><td>Percevoir <b>sans se poser de question</b></td></tr><tr><td>Entendre</td><td>Pratiquer l'<b>écoute réduite</b></td></tr><tr><td>Comprendre</td><td>Saisir la <b>signification</b> (langage, musique)</td></tr></table></div>
+<h3>L'objet sonore et ses 7 critères</h3>
+<p>L'objet sonore est ce qu'on observe en écoute réduite. Livres : <i>À la recherche d'une musique concrète</i> (1952), <i>Traité des objets musicaux</i> (1966).</p>
+<ul><li><b>Masse</b> : place dans le spectre</li><li><b>Dynamique</b> : intensité des composantes</li><li><b>Timbre harmonique</b> : couleur</li><li><b>Profil mélodique</b> : évolution du spectre global</li><li><b>Profil de masse</b> : évolution des composantes internes</li><li><b>Grain</b> : irrégularités de surface</li><li><b>Allure</b> : vibratos de hauteur et de dynamique</li></ul>
+<h3>Typo-morphologie</h3>
+<ul><li>3 dimensions : <b>durée</b> (courts au centre, longs aux côtés), <b>tenue</b> (tenus à gauche, itératifs à droite), <b>complexité</b> (simples en haut, complexes en bas).</li><li><b>9 cases du centre</b> = objets <b>convenables</b> · <b>6 cases gris foncé</b> = <b>redondants</b> · <b>13 restantes</b> = <b>excentriques</b>.</li></ul>`,
+qs:[
+ {t:"mcq",q:"L'expérience du <b>sillon fermé</b> a montré à Schaeffer que :",o:["Le son de cloche ressemble à un hautbois","Un son bouclé devient un objet isolé de son contexte, combinable avec d'autres sons","Le son voyage à 340 m/s","Les bruits ne peuvent pas être musicaux"],a:1,ex:"En bouclant un son, il le coupe de ce qui vient avant et après. Le son devient un objet décontextualisé."},
+ {t:"mcq",q:"Sans son attaque, le son de cloche ressemblait à :",o:["Un piano","Une flûte","Un hautbois","Une voix"],a:2,ex:"C'est l'expérience de la cloche coupée. Elle montre que le timbre ne dépend pas seulement de l'étagement des harmoniques : l'attaque compte."},
+ {t:"num",q:"En quelle année Schaeffer nomme-t-il la « musique concrète » ?",a:1948,tol:0,unit:"",ex:"Le 15 mai 1948."},
+ {t:"mcq",q:"Pourquoi « concrète » ?",o:["Parce qu'elle utilise du béton comme instrument","Parce que le compositeur part des sons (concret) pour bâtir une structure (abstrait)","Parce qu'elle n'utilise que des instruments acoustiques","Parce qu'elle est écrite sur partition"],a:1,ex:"Le compositeur instrumental va de l'abstrait au concret. Le compositeur concret fait l'inverse : il part des sons."},
+ {t:"mcq",q:"L'écoute réduite est inspirée de :",o:["John Cage","Edmund Husserl et la réduction phénoménologique","Luigi Russolo","John Chowning"],a:1,ex:"Schaeffer met entre parenthèses son savoir sur le son, comme le propose Husserl, pour découvrir ce qu'il perçoit vraiment."},
+ {t:"mcq",q:"Dans les 4 écoutes, <b>chercher la cause</b> d'un son, c'est :",o:["Ouïr","Écouter","Entendre","Comprendre"],a:1,ex:"Écouter = chercher la provenance (causalité). Ouïr = sans question. Entendre = écoute réduite. Comprendre = signification."},
+ {t:"mcq",q:"Dans les 4 écoutes, <b>pratiquer l'écoute réduite</b>, c'est :",o:["Ouïr","Écouter","Entendre","Comprendre"],a:2,ex:"Entendre = s'attarder aux qualités internes du son."},
+ {t:"mcq",q:"Quel critère décrit les <b>irrégularités de surface</b> du son ?",o:["La masse","L'allure","Le grain","Le profil mélodique"],a:2,ex:"Le grain. L'allure décrit les vibratos, la masse décrit la place du son dans le spectre."},
+ {t:"mcq",q:"Quel critère décrit les <b>vibratos</b> (de hauteur et de dynamique) ?",o:["L'allure","Le grain","La dynamique","Le timbre harmonique"],a:0,ex:"L'allure."},
+ {t:"mcq",q:"Dans la typo-morphologie, les objets des 9 cases du centre sont dits :",o:["Excentriques","Redondants","Convenables","Itératifs"],a:2,ex:"Convenables : bon équilibre entre durée et complexité. Les 6 gris foncé sont redondants, les 13 autres excentriques."},
+ {t:"mcq",q:"Dans le tableau de typo-morphologie, les sons <b>itératifs</b> sont placés :",o:["En haut","À gauche","À droite","Au centre"],a:2,ex:"Sons tenus à gauche, sons itératifs à droite. Sons courts au centre, longs sur les côtés. Simples en haut, complexes en bas."},
+ {t:"open",q:"Nommez et définissez les 4 écoutes de Schaeffer.",pts:4,model:["<b>Écouter</b> : chercher la cause, la provenance du son.","<b>Ouïr</b> : percevoir sans se poser de question.","<b>Entendre</b> : pratiquer l'écoute réduite.","<b>Comprendre</b> : saisir la signification (langage, musique)."]}
+]},
+{id:"paysage",title:"Paysage sonore et écologie sonore",short:"Paysage sonore",blurb:"Corps et objet sonore, Russolo, Cage, R. Murray Schafer, marche sonore, Ferrari, Westerkamp.",
+fiche:`
+<h3>Corps sonore et objet sonore</h3>
+<ul><li><b>Corps sonore</b> : l'objet <b>matériel</b> qu'on excite (archet, baguette, frottement).</li><li><b>Objet sonore</b> : le son <b>enregistré</b>, découpé, modifié. C'est le matériau de création. Pour Alain Féron, c'est une extension de la note à <b>tous les sons</b> : les bruits sont des sons complexes.</li></ul>
+<h3>Les personnes à connaître</h3>
+<div class="tbl"><table><tr><th>Qui</th><th>À retenir</th></tr>
+<tr><td>Luigi Russolo (1885-1947)</td><td>Futuriste italien, manifeste <i>L'art des bruits</i> (1913), <b>intonarumori</b></td></tr>
+<tr><td>John Cage (1912-1992)</td><td><i>4'33"</i> (1952), silence, bruits comme musique, <b>piano préparé</b></td></tr>
+<tr><td>R. Murray Schafer (1933-2021)</td><td>Canadien. <b>World Soundscape Project</b> (1969, SFU). <b>Pas</b> Pierre Schaeffer !</td></tr>
+<tr><td>Hildegard Westerkamp (1946)</td><td><b>Marche sonore</b>, <i>Beneath the Forest Floor</i> (1992)</td></tr>
+<tr><td>Luc Ferrari (1929-2005)</td><td><i>Presque rien n° 1, le lever du jour au bord de la mer</i> (1967-1970)</td></tr>
+<tr><td>KMRU (1997, Nairobi)</td><td>Vidéo vue au cours 01</td></tr></table></div>
+<h3>World Soundscape Project</h3>
+<ul><li>Fondé en <b>1969</b> à l'<b>Université Simon Fraser</b> (Vancouver). Crée l'<b>écologie sonore</b>.</li><li>Buts : sensibiliser au son, documenter le son de l'environnement, proposer le design de paysages sonores contre la <b>pollution sonore</b>, viser un équilibre humain / environnement.</li><li>Associés : Truax, Westerkamp, Broomfield, Davis, Huse, Woog.</li><li>Publications : <i>Le Livre du bruit</i> (1970), <i>The Music of the Environment</i> (1973), <i>The Vancouver Soundscape</i> (1974), <i>The Tuning of the World</i> (1977).</li><li>1993, Banff : naissance du <b>WFAE</b> (Forum mondial pour l'écologie acoustique).</li></ul>
+<h3>Marche sonore</h3>
+<p>Selon Westerkamp, un <b>exercice d'écoute</b> pour prendre conscience de notre environnement acoustique, et un plaisir esthétique. Avec ou sans écouteurs et enregistreur, souvent sur un <b>trajet précis</b>.</p>
+<h3>Deux œuvres</h3>
+<ul><li><b>Ferrari, <i>Presque rien n° 1</i></b> : micros à la fenêtre face à la mer Adriatique (île dalmate, Yougoslavie). Un village de pêcheurs se réveille. Retouches en studio : « plus vrai que le vrai ». Les cigales envahissent tout, puis arrêt net.</li><li><b>Westerkamp, <i>Beneath the Forest Floor</i></b> : forêts anciennes de la vallée de <b>Carmanah</b> (île de Vancouver). Offrir un espace de paix; dénoncer les <b>coupes à blanc</b>. « La forêt en nous ».</li></ul>`,
+qs:[
+ {t:"mcq",q:"Un bol de métal qu'on frotte avec un archet est :",o:["Un objet sonore","Un corps sonore","Un paysage sonore","Une marche sonore"],a:1,ex:"C'est l'objet matériel qu'on excite : un corps sonore. Une fois le son enregistré, on obtient un objet sonore."},
+ {t:"mcq",q:"Qui a créé les <b>intonarumori</b> ?",o:["John Cage","Luigi Russolo","Pierre Schaeffer","Luc Ferrari"],a:1,ex:"Luigi Russolo, futuriste italien, auteur du manifeste L'art des bruits (1913)."},
+ {t:"mcq",q:"L'œuvre <i>4'33\"</i> (1952) est de :",o:["R. Murray Schafer","Barry Truax","John Cage","Hildegard Westerkamp"],a:2,ex:"John Cage. Le musicien ne joue pas : les bruits de la salle deviennent la musique."},
+ {t:"mcq",q:"Le World Soundscape Project a été fondé par :",o:["Pierre Schaeffer, au GRM","R. Murray Schafer, à l'Université Simon Fraser","John Chowning, à Stanford","Luc Ferrari, en Yougoslavie"],a:1,ex:"R. Murray Schafer, compositeur canadien, en 1969 à SFU. Attention à ne pas le confondre avec Pierre Schaeffer."},
+ {t:"num",q:"En quelle année le World Soundscape Project a-t-il été fondé ?",a:1969,tol:0,unit:"",ex:"1969."},
+ {t:"mcq",q:"Lequel n'est <b>pas</b> un objectif du World Soundscape Project ?",o:["Sensibiliser le public au son","Documenter le son de l'environnement","Inventer la synthèse FM","Proposer le design de paysages sonores contre la pollution sonore"],a:2,ex:"La FM vient de John Chowning à Stanford. Les autres choix sont des objectifs du WSP."},
+ {t:"mcq",q:"La <b>marche sonore</b> est associée surtout à :",o:["Hildegard Westerkamp","Luigi Russolo","Gilles Gobeil","Pierre Schaeffer"],a:0,ex:"Hildegard Westerkamp la décrit comme un exercice d'écoute pour prendre conscience de notre environnement acoustique."},
+ {t:"mcq",q:"Dans <i>Presque rien n° 1</i>, Luc Ferrari a placé ses micros :",o:["Sous le plancher d'une forêt","À la fenêtre de sa maison face à la mer Adriatique","Dans un climatiseur","Dans un studio du GRM"],a:1,ex:"Sur une île dalmate, en Yougoslavie. On entend un village de pêcheurs se réveiller, puis des retouches en studio donnent un « plus vrai que le vrai »."},
+ {t:"mcq",q:"<i>Beneath the Forest Floor</i> (1992) a été enregistré principalement :",o:["Dans la vallée de Carmanah, île de Vancouver","À Nairobi","À Graz","À Sorel-Tracy"],a:0,ex:"Des forêts anciennes de la côte ouest, dont la moitié a été détruite par les coupes à blanc."},
+ {t:"open",q:"Expliquez la différence entre corps sonore et objet sonore, avec un exemple.",pts:2,model:["<b>Corps sonore</b> : l'objet matériel manipulé pour produire le son (ex. une plaque de métal frappée avec une baguette).","<b>Objet sonore</b> : ce son une fois enregistré, découpé, modifié : un matériau de création."]}
+]},
+{id:"truax",title:"Composer avec le paysage sonore",short:"Truax & écoutes",blurb:"Les 3 perspectives de Barry Truax, les traitements, les œuvres écoutées.",
+fiche:`
+<h3>Barry Truax</h3>
+<ul><li>Compositeur et chercheur canadien, né en 1947 (Chatham-Kent, Ontario), à <b>SFU</b>.</li><li><b>Approche macro</b> : pièce faite de sons environnementaux, <b>réels</b> (enregistrés) et <b>abstraits</b> (traités).</li><li>L'auditeur doit pouvoir <b>reconnaître les sources</b>, même transformées. On crée un <b>continuum</b> entre réel et abstrait.</li><li>Le compositeur guide l'écoute avec un <b>titre évocateur</b> ou un texte.</li><li><i>Riverrun</i> (1986) : première synthèse granulaire <b>en temps réel</b>.</li></ul>
+<h3>Les 3 perspectives</h3>
+<div class="tbl"><table><tr><th>Perspective</th><th>Idée</th></tr>
+<tr><td><b>Fixe</b></td><td>Point d'écoute fixe. Le <b>déroulement dans le temps</b> fait la structure. Peut avoir une narration.</td></tr>
+<tr><td><b>Mobile</b></td><td>Un <b>voyage</b> continu. Mixage pour créer des mouvements; passage du son réaliste à sa version traitée.</td></tr>
+<tr><td><b>Variable</b></td><td>Passages <b>discontinus</b> d'une perspective à l'autre. Juxtaposition, superposition, écoute « schizophonique » (rêve).</td></tr></table></div>
+<h3>Traitements</h3>
+<p>EQ passe-bande · passe-bas / passe-haut · transposition · time stretching · micro-montage · synthèse granulaire · résonateur · sons trouvés et abstraits · densification.</p>
+<h3>Œuvres écoutées</h3>
+<div class="tbl"><table><tr><th>Artiste</th><th>Œuvre</th></tr>
+<tr><td>Nick Sowers (É.-U.)</td><td><i>Air Conditioner No. 08</i> (2010)</td></tr>
+<tr><td>Pali Meursault (1977, Paris)</td><td><i>Midi minuit</i></td></tr>
+<tr><td>Barry Truax (1947, Ontario)</td><td><i>Riverrun</i> (1986)</td></tr>
+<tr><td>Gilles Gobeil (1954, Sorel-Tracy)</td><td><i>Le vertige inconnu</i> (1993-94)</td></tr>
+<tr><td>Natasha Barrett (1972, Norwich)</td><td><i>Speaking Space 2 : Surfaces from Graz</i> (2023)</td></tr>
+<tr><td>Marja Ahti (1981, Luleå)</td><td><i>Shrine (Aether)</i> (2023)</td></tr></table></div>`,
+qs:[
+ {t:"mcq",q:"Selon Truax, une pièce de paysage sonore doit permettre à l'auditeur de :",o:["Ne jamais reconnaître les sources","Reconnaître les sources, même transformées","Écouter seulement des sons de synthèse","Suivre une partition"],a:1,ex:"On crée un continuum entre sons réels et sons abstraits, mais l'auditeur reconnaît les sources."},
+ {t:"mcq",q:"Comment le compositeur peut-il <b>guider l'écoute</b> selon Truax ?",o:["Avec un titre évocateur ou un texte","En mettant le volume très fort","En évitant les sons réels","En jouant en direct"],a:0,ex:"Le titre ou un texte oriente l'écoute."},
+ {t:"mcq",q:"Une pièce qui simule un <b>voyage</b> continu, du son réaliste vers sa version traitée, utilise une perspective :",o:["Fixe","Mobile","Variable","Réduite"],a:1,ex:"La perspective mobile : un parcours continu dans l'espace et le temps."},
+ {t:"mcq",q:"Une pièce qui saute d'un lieu à l'autre de façon discontinue, comme dans un rêve, utilise une perspective :",o:["Fixe","Mobile","Variable","Concrète"],a:2,ex:"La perspective variable : juxtaposition ou superposition, écoute « schizophonique »."},
+ {t:"mcq",q:"Un micro fixe pendant 10 minutes devant un lac, où la structure vient de ce qui arrive dans le temps, c'est une perspective :",o:["Fixe","Mobile","Variable","Granulaire"],a:0,ex:"Perspective fixe : c'est le déroulement des événements dans le temps qui fait la structure."},
+ {t:"mcq",q:"<i>Riverrun</i> (1986) de Barry Truax est connu pour :",o:["La première synthèse FM","La première synthèse granulaire en temps réel","Le premier enregistrement sur bande","La première marche sonore"],a:1,ex:"Truax est crédité pour la première mise en œuvre de synthèse granulaire en temps réel."},
+ {t:"mcq",q:"Quel compositeur québécois, né à Sorel-Tracy, a écrit <i>Le vertige inconnu</i> ?",o:["Gilles Gobeil","Pali Meursault","Nick Sowers","KMRU"],a:0,ex:"Gilles Gobeil, né en 1954."},
+ {t:"mcq",q:"Lequel de ces traitements <b>étire</b> un son dans le temps sans changer sa hauteur ?",o:["Résonateur","Time stretching","EQ passe-haut","Densification"],a:1,ex:"Le time stretching."},
+ {t:"open",q:"Nommez et expliquez les trois perspectives de Barry Truax.",pts:3,model:["<b>Fixe</b> : point d'écoute fixe; le déroulement des sons dans le temps fait la structure.","<b>Mobile</b> : un voyage continu; mouvements par le mixage, passage du réaliste au traité.","<b>Variable</b> : passages discontinus d'une perspective à l'autre (juxtaposition, superposition, rêve)."]},
+ {t:"open",q:"Mise en situation : vous composez une pièce à partir d'enregistrements d'un marché public, en perspective mobile. Décrivez le parcours et deux traitements.",pts:4,model:["Un parcours continu, ex. : stationnement → entrée dans la foule → un étal → sortie.","Les sons passent graduellement du réaliste au traité.","Traitements possibles : time stretching, EQ passe-bas (éloignement), transposition, granulaire (foule en nuage), résonateur, densification.","Chaque traitement doit être justifié par l'effet voulu."]}
+]},
+{id:"soustractive",title:"Synthèse soustractive, additive, granulaire",short:"Soustractive",blurb:"Filtres, pôles, pente, coupure, résonance, enveloppe.",
+fiche:`
+<h3>Synthèse soustractive</h3>
+<ul><li>On <b>filtre</b> un signal <b>riche en harmoniques</b>. Simple et économique : elle domine dès les <b>années 1960</b>.</li><li>On ajoute vite un 2<sup>e</sup> et un 3<sup>e</sup> oscillateur (ce qui la rapproche de l'additive).</li><li>Depuis la fin des <b>années 1980</b>, la source peut être un <b>échantillon</b> (piano, cordes, voix, bruits).</li></ul>
+<h3>Le filtre</h3>
+<ul><li>Pente en <b>dB/octave</b> ou en <b>pôles</b> : <b>1 pôle = 6 dB/oct</b>, 2 = 12, 3 = 18, <b>4 = 24</b>.</li><li>Ajouter des pôles = placer des filtres identiques <b>en série</b>.</li></ul>
+<div class="tbl"><table><tr><th>Filtre</th><th>Effet</th></tr><tr><td>Passe-bas (le plus courant)</td><td>Coupe les <b>aigus</b></td></tr><tr><td>Passe-haut</td><td>Coupe les <b>graves</b></td></tr><tr><td>Passe-bande</td><td>Passe-bas + passe-haut <b>en série</b></td></tr><tr><td>Réjection (notch)</td><td>Passe-bas + passe-haut <b>en parallèle</b></td></tr></table></div>
+<ul><li><b>Fréquence de coupure</b> : là où le filtre commence à agir.</li><li><b>Résonance</b> : accentue la coupure; au maximum, <b>auto-oscillation</b> (le filtre devient un oscillateur).</li><li>Une <b>enveloppe ADSR</b> sur le filtre fait évoluer l'effet dans le temps.</li></ul>
+<h3>Additive et granulaire (les notes donnent des liens)</h3>
+<ul><li><b>Additive</b> : on <b>additionne des sinusoïdes</b> pour bâtir un son (application de Fourier).</li><li><b>Granulaire</b> : on travaille avec de tout petits morceaux de son, des <b>grains</b> de quelques millisecondes, répétés et superposés en grand nombre. Pionnier en temps réel : <b>Barry Truax</b>.</li></ul>`,
+qs:[
+ {t:"mcq",q:"Le principe de la synthèse soustractive est de :",o:["Additionner des sinusoïdes","Filtrer un signal riche en harmoniques","Multiplier deux signaux","Moduler la fréquence d'un oscillateur"],a:1,ex:"On part d'un son riche et on enlève ce qu'on ne veut pas avec un filtre."},
+ {t:"num",q:"Quelle est la pente d'un filtre <b>3 pôles</b> ?",a:18,tol:0,unit:"dB/octave",ex:"Chaque pôle vaut 6 dB/octave : 3 × 6 = 18."},
+ {t:"num",q:"Combien de pôles a un filtre de <b>24 dB/octave</b> ?",a:4,tol:0,unit:"pôles",ex:"24 / 6 = 4 pôles."},
+ {t:"mcq",q:"Le filtre le plus répandu sur les synthés soustractifs est :",o:["Le passe-haut","Le passe-bas","Le notch","Le passe-tout"],a:1,ex:"Le passe-bas, qui agit sur les hautes fréquences."},
+ {t:"mcq",q:"Un passe-bas et un passe-haut branchés <b>en série</b> donnent :",o:["Un filtre notch","Un filtre passe-bande","Un filtre en peigne","Un oscillateur"],a:1,ex:"En série : passe-bande. En parallèle : réjection de bande (notch)."},
+ {t:"mcq",q:"Un passe-bas et un passe-haut branchés <b>en parallèle</b> donnent :",o:["Un filtre à réjection de bande (notch)","Un filtre passe-bande","Un filtre 4 pôles","Une enveloppe"],a:0,ex:"En parallèle : notch."},
+ {t:"mcq",q:"Quand on pousse la <b>résonance</b> au maximum, le filtre :",o:["Se coupe","Entre en auto-oscillation et devient un oscillateur","Devient un passe-haut","Ajoute du délai"],a:1,ex:"Le filtre auto-oscille et se comporte comme un oscillateur."},
+ {t:"mcq",q:"Que fait une enveloppe ADSR appliquée au filtre ?",o:["Elle change la forme d'onde","Elle fait évoluer l'effet du filtre dans le temps","Elle ajoute des pôles","Elle crée des bandes latérales"],a:1,ex:"Elle modifie l'effet du filtre (souvent la coupure) au fil du temps : attaque, déclin, maintien, relâchement."},
+ {t:"mcq",q:"La synthèse <b>additive</b> consiste à :",o:["Filtrer un bruit blanc","Additionner des sinusoïdes","Découper un son en grains","Multiplier deux signaux bipolaires"],a:1,ex:"On additionne des sinusoïdes, chacune avec sa fréquence et son amplitude. C'est Fourier à l'envers."}
+]},
+{id:"modulation",title:"Synthèse par modulation : AM, ring, FM",short:"AM · Ring · FM",blurb:"Calcul des fréquences obtenues, Chowning, DX7, opérateurs, algorithmes.",
+fiche:`
+<h3>Le principe</h3>
+<ul><li>Au moins <b>2 oscillateurs</b> : l'un (<b>modulant</b>, M) modifie un paramètre de l'autre (<b>porteur</b>, C). Termes hérités de la radio.</li><li>Amplitude → <b>AM</b>, fréquence → <b>FM</b>, phase → <b>PM</b>.</li><li>Lente modulation d'amplitude = <b>trémolo</b>. Lente modulation de fréquence = <b>vibrato</b>.</li></ul>
+<h3>Ce qu'on obtient (sinus × sinus)</h3>
+<div class="tbl"><table><tr><th>Type</th><th>Fréquences</th></tr><tr><td><b>AM</b></td><td>C, C − M, C + M (la porteuse <b>reste</b>)</td></tr><tr><td><b>Ring</b> (multiplication de 2 signaux bipolaires)</td><td>C − M et C + M <b>seulement</b>, à la moitié de l'amplitude</td></tr><tr><td><b>FM</b></td><td>C et C ± M, C ± 2M, C ± 3M… (bandes latérales)</td></tr></table></div>
+${SPECTRES}
+<h3>Ring : pièges</h3>
+<ul><li>Porteuse <b>complexe</b> : chaque partiel est remplacé par une paire (somme et différence).</li><li>Fréquence <b>négative</b> : elle se <b>replie</b> (300 − 500 = −200 → 200 Hz), parfois avec inversion de phase.</li><li>Toute modulation élargit le spectre : risque de <b>repliement</b> dans les graves et les aigus.</li></ul>
+<h3>FM</h3>
+<ul><li>↑ amplitude de la modulante → <b>plus de partiels</b>, plus forts, et la <b>porteuse diminue</b>.</li><li>Rapport C/M <b>rationnel</b> → <b>harmoniques</b>. <b>Irrationnel</b> → partiels inharmoniques (percussif, métallique).</li><li>Difficile à programmer : un petit changement peut tout transformer.</li><li>Inventée au début des <b>années 1970</b> par <b>John Chowning</b> à <b>Stanford</b>. <b>Yamaha</b> : DX9 puis <b>DX7</b> en <b>1983</b>.</li></ul>
+<h3>DX7</h3>
+<ul><li><b>6 opérateurs</b> (oscillateurs sinus), porteurs ou modulateurs. On n'entend que les <b>porteurs</b>.</li><li>Schéma de connexion = <b>algorithme</b>. <b>32 algorithmes</b>.</li><li>Enveloppe par opérateur (8 points selon les notes), accordage <b>Coarse</b> / <b>Fine</b>, opérateur <b>feedback</b> → bruit.</li><li>En logiciel : <b>FM8</b> (utilisé en classe).</li><li>Algorithmes du cours : <b>A</b> 1 modulateur → 2 porteuses · <b>B</b> 2 modulateurs → 1 porteuse · <b>C cascade</b> modulateur → modulateur → porteuse.</li></ul>`,
+qs:[
+ {t:"mcq",q:"Une modulation <b>lente de la fréquence</b> donne :",o:["Un trémolo","Un vibrato","Un écho","Une distorsion"],a:1,ex:"Fréquence lente = vibrato. Amplitude lente = trémolo."},
+ {t:"mcq",q:"Une modulation <b>lente de l'amplitude</b> donne :",o:["Un trémolo","Un vibrato","Un chorus","Un filtre"],a:0,ex:"Amplitude lente = trémolo."},
+ {t:"mcq",q:"AM avec C = 800 Hz et M = 150 Hz. Le spectre contient :",o:["650 et 950 Hz","650, 800 et 950 Hz","150 et 800 Hz","800 Hz seulement"],a:1,pts:2,ex:"En AM, la porteuse reste : C − M = 650, C = 800, C + M = 950."},
+ {t:"mcq",q:"Ring avec C = 800 Hz et M = 150 Hz. Le spectre contient :",o:["650 et 950 Hz","650, 800 et 950 Hz","150, 650, 800 et 950 Hz","800 et 150 Hz"],a:0,pts:2,ex:"En modulation en anneau, il ne reste que la somme et la différence. Ni 800 ni 150."},
+ {t:"num",q:"Ring avec C = 300 Hz et M = 450 Hz. C − M donne −150 Hz. Quelle fréquence <b>entend-on</b> pour cette composante ?",a:150,tol:0,unit:"Hz",pts:2,ex:"La fréquence négative se replie dans le positif : on entend 150 Hz (l'autre composante est 750 Hz)."},
+ {t:"mcq",q:"Ring avec une porteuse complexe (200 Hz + 400 Hz) et M = 50 Hz. On obtient :",o:["150, 250, 350 et 450 Hz","200, 400 et 50 Hz","250 et 450 Hz","150 et 350 Hz"],a:0,pts:2,ex:"Chaque partiel est remplacé par une paire : 200 → 150 et 250; 400 → 350 et 450."},
+ {t:"num",q:"FM avec C = 500 Hz et M = 100 Hz. Quelle est la fréquence de C − 3M ?",a:200,tol:0,unit:"Hz",ex:"500 − 3 × 100 = 200 Hz. Les paires sont 400/600, 300/700, 200/800."},
+ {t:"num",q:"FM avec C = 800 Hz et M = 200 Hz (exemple du cours). Quelle est la fréquence de C + 2M ?",a:1200,tol:0,unit:"Hz",ex:"800 + 2 × 200 = 1200 Hz."},
+ {t:"mcq",q:"En FM, si on augmente l'amplitude de la modulante :",o:["La porteuse devient plus forte et les partiels disparaissent","Plus de partiels apparaissent, ils sont plus forts, et la porteuse diminue","Rien ne change","La fréquence de la porteuse double"],a:1,ex:"Le spectre s'enrichit et l'énergie passe de la porteuse vers les bandes latérales."},
+ {t:"mcq",q:"Pour obtenir un son <b>percussif ou métallique</b> en FM, le rapport C/M doit être :",o:["Rationnel","Irrationnel","Égal à 1","Nul"],a:1,ex:"Un rapport irrationnel donne des partiels inharmoniques. Un rapport rationnel donne des harmoniques."},
+ {t:"mcq",q:"Qui a mis au point la synthèse FM ?",o:["Robert Moog, au MIT","John Chowning, à l'Université Stanford","Pierre Schaeffer, au GRM","Barry Truax, à SFU"],a:1,ex:"John Chowning, au début des années 1970, à Stanford. Yamaha a acheté le brevet."},
+ {t:"num",q:"En quelle année sort le Yamaha DX7 ?",a:1983,tol:0,unit:"",ex:"1983, la même année que le DX9, qu'il remplace vite."},
+ {t:"num",q:"Combien d'<b>opérateurs</b> possède le DX7 ?",a:6,tol:0,unit:"",ex:"6 opérateurs et 32 algorithmes."},
+ {t:"mcq",q:"Sur un DX7, quels opérateurs entend-on ?",o:["Tous","Seulement les modulateurs","Seulement les porteurs","Seulement l'opérateur feedback"],a:2,ex:"On n'entend que les porteurs. Les modulateurs changent le timbre des porteurs."},
+ {t:"mcq",q:"Un algorithme <b>en cascade</b> c'est :",o:["1 modulateur → 2 porteuses","2 modulateurs → 1 porteuse","Modulateur → modulateur → porteuse","3 porteuses sans modulateur"],a:2,ex:"Les opérateurs sont empilés : chacun module le suivant, et seul le dernier (porteur) s'entend."},
+ {t:"open",q:"Comparez AM, modulation en anneau et FM en donnant les fréquences obtenues pour C = 1000 Hz et M = 400 Hz.",pts:3,model:["<b>AM</b> : 600, 1000 et 1400 Hz (la porteuse reste).","<b>Ring</b> : 600 et 1400 Hz seulement (multiplication; ni C ni M; moitié de l'amplitude).","<b>FM</b> : 1000 Hz + bandes latérales 600/1400, 200/1800, −200 (repliée à 200)/2200… selon l'amplitude de la modulante."]}
+]},
+{id:"outils",title:"Outils : échantillonnage et SoundSeed",short:"Outils",blurb:"Pro Tools → Kontakt, SoundSeed Wind et Woosh dans Wwise.",
+fiche:`
+<h3>Échantillonnage : Pro Tools → Kontakt</h3>
+<ol><li><b>Isoler</b> l'élément à échantillonner.</li><li>Monter <b>très précisément le début</b> : aucun silence.</li><li>Ajuster l'amplitude (Gain ou <b>Clip Gain</b>) entre <b>−3 et −1 dBFS</b>.</li><li><b>Éliminer</b> tout bruit et silence.</li><li><b>Consolider</b> le clip.</li><li><b>Export Clips as Files</b>.</li><li>Dans <b>Kontakt</b> : créer un nouvel instrument en y <b>déposant le WAV</b>.</li></ol>
+<h3>SoundSeed Wind</h3>
+<ul><li>À gauche : les <b>déflecteurs</b>. À droite : les paramètres et leurs <b>courbes d'automation</b>.</li><li><b>Fréquence</b> du déflecteur = sa fréquence centrale de résonance, montrée par la <b>taille du cercle</b>.</li><li><b>Q élevé</b> = texture lisse et ronde. <b>Q bas</b> = irrégulière, rugueuse.</li><li><b>Double-clic</b> dans la fenêtre de position pour ajouter un déflecteur.</li><li><b>Wind Speed</b> : vitesse du vent · <b>Direction</b> : en degrés · <b>Variability</b> : variation de vitesse pendant les rafales · <b>Gustiness</b> : évolution des rafales dans le temps.</li><li>Les propriétés peuvent être <b>randomisées</b> ou <b>automatisées</b> par une courbe.</li></ul>
+<h3>Procédure Wwise</h3>
+<ol><li><b>Actor-Mixer Hierarchy</b> → clic droit sur <b>Default Work Unit</b> → New Child → <b>dossier virtuel</b>.</li><li>Clic droit sur le dossier → New Child → <b>Sound SFX</b> (à votre nom).</li><li>Ouvrir le <b>Content Editor</b> (bas à droite).</li><li><b>Add Source</b> → <b>SoundSeed Wind</b> (ou Woosh).</li><li><b>Double-clic</b> sur l'icône pour les paramètres.</li><li>Exporter avec <b>Wwise Recorder</b> en insertion sur le <b>Master Audio Bus</b>.</li></ol>`,
+qs:[
+ {t:"mcq",q:"Avant d'exporter un échantillon, le début du clip doit :",o:["Avoir 1 seconde de silence","Commencer exactement sur le son, sans silence","Avoir un fondu d'entrée de 2 secondes","Être normalisé à 0 dBFS"],a:1,ex:"Le montage du début doit être très précis, sans silence, pour que l'échantillon réagisse tout de suite quand on joue la note."},
+ {t:"mcq",q:"À quel niveau ajuste-t-on l'amplitude de l'échantillon ?",o:["Entre −20 et −18 dBFS","Entre −3 et −1 dBFS","Exactement 0 dBFS","Entre +1 et +3 dBFS"],a:1,ex:"Entre −3 et −1 dBFS, avec l'outil Gain ou le Clip Gain."},
+ {t:"mcq",q:"Quelle étape vient juste avant <b>Export Clips as Files</b> ?",o:["Créer l'instrument dans Kontakt","Consolider le clip","Isoler l'élément","Ajuster le gain"],a:1,ex:"On consolide le clip, puis on l'exporte."},
+ {t:"mcq",q:"Comment crée-t-on l'instrument dans Kontakt ?",o:["En y déposant le fichier WAV dans un nouvel instrument","En important une session Pro Tools","En enregistrant directement dans Kontakt","Avec Wwise Recorder"],a:0,ex:"On glisse le WAV dans un nouvel instrument."},
+ {t:"mcq",q:"Dans SoundSeed Wind, un déflecteur avec un <b>Q bas</b> donne une texture :",o:["Lisse et ronde","Irrégulière et rugueuse","Silencieuse","Plus aiguë"],a:1,ex:"Q bas = rugueux, irrégulier. Q élevé = lisse et rond."},
+ {t:"mcq",q:"Dans SoundSeed Wind, comment voit-on la <b>fréquence</b> d'un déflecteur ?",o:["Par sa couleur","Par la taille du cercle","Par sa position","Par un chiffre seulement"],a:1,ex:"La fréquence centrale de résonance est représentée par la taille (le format) du cercle."},
+ {t:"mcq",q:"Le paramètre <b>Gustiness</b> sert à :",o:["Choisir la direction du vent","Définir l'évolution des rafales dans le temps","Régler le volume","Ajouter un déflecteur"],a:1,ex:"Gustiness est lié à Variability et définit comment les rafales évoluent dans le temps."},
+ {t:"mcq",q:"Le paramètre <b>Direction</b> est exprimé en :",o:["Hz","Degrés","dB","Mètres"],a:1,ex:"En degrés."},
+ {t:"mcq",q:"Comment exporte-t-on les SFX créés dans Wwise ?",o:["Avec Export Clips as Files","Avec le plugiciel Wwise Recorder en insertion sur le Master Audio Bus","En glissant l'icône dans Kontakt","Avec un enregistreur externe"],a:1,ex:"Wwise Recorder, en insertion sur le Master Audio Bus."},
+ {t:"mcq",q:"Dans Wwise, où ajoute-t-on la source SoundSeed Wind ?",o:["Dans le Content Editor, avec Add Source","Dans le Master Audio Bus","Dans le Project Explorer, avec Import","Dans les préférences"],a:0,ex:"On sélectionne le Sound SFX, puis Content Editor → Add Source → SoundSeed Wind."}
+]}
+];
+
+/* ============ moteur ============ */
+const MODMAP={};MODULES.forEach(m=>MODMAP[m.id]=m);
+const ORDER=MODULES.map(m=>m.id);
+const modQs=id=>MODMAP[id].qs;
+const ptsOf=q=>q.pts||1;
+const STORE="3v1-revision-v1";let saved={};
+try{saved=JSON.parse(localStorage.getItem(STORE)||"{}")||{}}catch(e){saved={}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(saved))}catch(e){}}
+function modScore(id){const qs=modQs(id);let tot=0,got=0,done=0;qs.forEach((q,i)=>{tot+=ptsOf(q);const r=saved[id+":"+i];if(r){done++;got+=r.e}});return{tot,got,done,n:qs.length}}
+
+const tabs=document.getElementById("tabs"),view=document.getElementById("view");
+function navHTML(cur){const items=[["accueil","Accueil"],...ORDER.map(id=>[id,MODMAP[id].short]),["examen","Examen blanc"]];
+  tabs.innerHTML=items.map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':""}>${l}</a>`).join("");
+  const a=tabs.querySelector('[aria-current]');if(a)a.scrollIntoView({block:"nearest",inline:"center"});}
+
+function home(){
+  let h=`<div class="grid">`;
+  ORDER.forEach((id,i)=>{const m=MODMAP[id],s=modScore(id);h+=`<a class="card" href="#${id}"><h3>${i+1}. ${m.title}</h3><p>${m.blurb}</p><div class="mini"><i style="width:${s.done/s.n*100}%"></i></div><div class="meta"><span>${s.n} questions</span><span>${s.done?`${s.got} / ${s.tot} pts`:"pas commencé"}</span></div></a>`});
+  h+=`<a class="card feature" href="#examen"><h3>Examen blanc</h3><p>30 questions tirées au hasard dans tous les thèmes. Un nouveau tirage à chaque fois.</p><div class="meta"><span>Tous les thèmes</span><span>≈ 40 min</span></div></a></div>`;
+  h+=`<div class="foot"><button type="button" id="wipe">Effacer toute ma progression</button><span class="hint" id="wipeMsg"></span></div>`;
+  view.innerHTML=h;
+  const w=document.getElementById("wipe");let armed=false;
+  w.onclick=()=>{if(!armed){armed=true;w.textContent="Confirmer l'effacement";document.getElementById("wipeMsg").textContent="Appuie de nouveau pour tout effacer.";return}saved={};save();home()};
+}
+
+function renderQ(q,num,key,opts){
+  opts=opts||{};const d=document.createElement("div");d.className="q";const id="q"+Math.random().toString(36).slice(2,8);
+  const pts=ptsOf(q);let body="";
+  if(q.t==="mcq")body=`<div class="opts" role="radiogroup">${q.o.map((o,i)=>`<label><input type="radio" name="${id}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+  else if(q.t==="num")body=`<div class="num"><input type="text" inputmode="decimal" aria-label="Ta réponse"> <span>${q.unit||""}</span></div>`;
+  else body=`<textarea placeholder="Écris ta réponse comme à l'examen, puis compare avec la réponse modèle."></textarea>`;
+  d.innerHTML=`${opts.from?`<div class="q-from">${opts.from}</div>`:""}<div class="q-head"><span class="q-num">${String(num).padStart(2,"0")}</span><span class="q-text">${q.q}</span><span class="q-pts">${pts} pt</span></div>${body}<div class="actions"><button class="primary" type="button">${q.t==="open"?"Voir la réponse modèle":"Vérifier"}</button></div><div class="fb" hidden></div><div class="actions self" hidden></div>`;
+  const btn=d.querySelector("button.primary"),fb=d.querySelector(".fb");
+  function finish(earned,cls,title,text){fb.hidden=false;fb.className="fb "+cls;fb.innerHTML=`<strong>${title}</strong>${text}`;btn.disabled=true;
+    if(key){saved[key]={e:earned};save()}if(opts.onDone)opts.onDone(earned)}
+  if(q.t==="mcq"){
+    btn.onclick=()=>{const c=d.querySelector("input:checked");if(!c)return;const v=+c.value,ok=v===q.a;const labs=d.querySelectorAll(".opts label");
+      labs[q.a].classList.add("ok");if(!ok)labs[v].classList.add("no");d.querySelectorAll("input").forEach(i=>i.disabled=true);
+      finish(ok?pts:0,ok?"ok":"no",ok?"Bonne réponse":"Pas tout à fait",q.ex)};
+  } else if(q.t==="num"){
+    const inp=d.querySelector("input");inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click()});
+    btn.onclick=()=>{const raw=inp.value.trim().replace(/\s/g,"").replace(",",".");if(raw===""||isNaN(parseFloat(raw)))return;const v=parseFloat(raw);
+      const ok=Math.abs(v-q.a)<=(q.tol||0)+1e-9;inp.disabled=true;
+      finish(ok?pts:0,ok?"ok":"no",ok?"Bonne réponse":"Pas tout à fait",(ok?"":`Réponse attendue : ${String(q.a).replace(".",",")} ${q.unit||""}. `)+q.ex)};
+  } else {
+    const self=d.querySelector(".self");
+    btn.onclick=()=>{fb.hidden=false;fb.className="fb model";fb.innerHTML=`<strong>Réponse modèle</strong><ul>${q.model.map(m=>`<li>${m}</li>`).join("")}</ul>`;btn.disabled=true;
+      d.querySelector("textarea").readOnly=true;self.hidden=false;
+      self.innerHTML=`<span class="hint">Corrige-toi :</span><button type="button" data-v="1">J'avais tout</button><button type="button" data-v=".5">J'avais une partie</button><button type="button" data-v="0">Je ne l'avais pas</button>`;
+      self.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;const e=Math.round(pts*v*2)/2;self.hidden=true;
+        if(key){saved[key]={e};save()}if(opts.onDone)opts.onDone(e);
+        const n=document.createElement("div");n.className="fb "+(v===1?"ok":v>0?"mid":"no");n.innerHTML=`<strong>${e} / ${pts} pt</strong>Note ce qui te manquait et relis la fiche.`;d.appendChild(n)})};
+  }
+  return d;
+}
+
+function scorebarHTML(){return `<div class="scorebar" role="status"><span>Pointage <b class="sg">0</b> / <span class="st">0</span></span><span class="sd"></span><span class="meter" aria-hidden="true"><i></i></span><button type="button" class="redo">Refaire ce thème</button></div>`}
+function bindScore(root,getter){const f=()=>{const s=getter();root.querySelector(".sg").textContent=s.got;root.querySelector(".st").textContent=s.tot;root.querySelector(".sd").textContent=`${s.done} / ${s.n} répondues`;root.querySelector(".meter i").style.width=(s.done/s.n*100)+"%"};f();return f}
+
+function moduleView(id){
+  const m=MODMAP[id];const wrap=document.createElement("div");wrap.className="wrap";
+  wrap.innerHTML=`<div class="pagehead"><div class="eyebrow">Thème ${ORDER.indexOf(id)+1} de ${ORDER.length}</div><h2>${m.title}</h2>${scorebarHTML()}</div>`;
+  const refresh=bindScore(wrap,()=>modScore(id));
+  wrap.querySelector(".redo").onclick=()=>{modQs(id).forEach((q,i)=>delete saved[id+":"+i]);save();route()};
+  const f=document.createElement("details");f.className="fiche";f.open=true;f.innerHTML=`<summary>La matière</summary><div class="fiche-body">${m.fiche}</div>`;wrap.appendChild(f);
+  const el=document.createElement("section");el.className="planche";
+  el.innerHTML=`<div class="planche-head"><h3>Questions</h3><p>Réponds, puis vérifie. Les questions à développement se corrigent avec la réponse modèle.</p></div>`;
+  m.qs.forEach((q,idx)=>{const key=id+":"+idx;const r=saved[key];
+    const qe=renderQ(q,idx+1,key,{onDone:refresh});
+    if(r){qe.querySelector("button.primary").disabled=true;const fb=qe.querySelector(".fb");fb.hidden=false;fb.className="fb "+(r.e>=ptsOf(q)?"ok":r.e>0?"mid":"no");
+      fb.innerHTML=`<strong>Déjà répondue : ${r.e} / ${ptsOf(q)} pt</strong>${q.t==="open"?`<ul>${q.model.map(x=>`<li>${x}</li>`).join("")}</ul>`:q.ex}`;qe.querySelectorAll("input,textarea").forEach(i=>i.disabled=true)}
+    el.appendChild(qe)});
+  wrap.appendChild(el);
+  const i=ORDER.indexOf(id);const next=ORDER[i+1];
+  const ft=document.createElement("div");ft.className="foot";ft.innerHTML=`${i>0?`<a href="#${ORDER[i-1]}">← ${MODMAP[ORDER[i-1]].short}</a>`:""}<span style="flex:1"></span>${next?`<a href="#${next}">${MODMAP[next].short} →</a>`:`<a href="#examen">Examen blanc →</a>`}`;
+  wrap.appendChild(ft);
+  view.innerHTML="";view.appendChild(wrap);
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function examView(){
+  // au moins 3 questions par thème, puis complété au hasard jusqu'à 30
+  let picks=[];const rest=[];
+  ORDER.forEach(id=>{const qs=shuffle(modQs(id).map(q=>({q,from:MODMAP[id].title})));picks.push(...qs.slice(0,3));rest.push(...qs.slice(3))});
+  picks=shuffle([...picks,...shuffle(rest).slice(0,30-picks.length)]);
+  const N=picks.length;let tot=0;picks.forEach(p=>tot+=ptsOf(p.q));let got=0,done=0;
+  const wrap=document.createElement("div");wrap.className="wrap";
+  wrap.innerHTML=`<div class="pagehead"><div class="eyebrow">Tous les thèmes · tirage au hasard</div><h2>Examen blanc</h2><p class="lede">${N} questions, au moins 3 par thème. Fais-le sans regarder les fiches, comme le vrai examen.</p><div class="scorebar" role="status"><span>Pointage <b class="sg">0</b> / <span class="st">${tot}</span></span><span class="sd">0 / ${N} répondues</span><span class="meter" aria-hidden="true"><i></i></span><button type="button" class="redo">Nouveau tirage</button></div></div>`;
+  const el=document.createElement("section");el.className="planche";
+  const res=document.createElement("div");res.className="planche-head";res.hidden=true;
+  const upd=e=>{got+=e;done++;wrap.querySelector(".sg").textContent=got;wrap.querySelector(".sd").textContent=`${done} / ${N} répondues`;wrap.querySelector(".meter i").style.width=(done/N*100)+"%";
+    if(done===N){res.hidden=false;const pct=Math.round(got/tot*100);res.innerHTML=`<h3>Résultat : ${got} / ${tot} (${pct} %)</h3><p>${pct>=80?"Très bien. Refais un tirage pour voir d'autres questions.":"Repère les thèmes où tu as perdu des points et retourne lire leur fiche."}</p>`;res.scrollIntoView({behavior:"smooth",block:"center"})}};
+  picks.forEach((p,i)=>el.appendChild(renderQ(p.q,i+1,null,{from:p.from,onDone:upd})));
+  wrap.appendChild(el);wrap.appendChild(res);
+  wrap.querySelector(".redo").onclick=()=>{examView();window.scrollTo(0,0)};
+  view.innerHTML="";view.appendChild(wrap);
+}
+
+function route(){const h=(location.hash||"#accueil").slice(1);const id=(MODMAP[h]||h==="examen")?h:"accueil";navHTML(id);
+  if(id==="accueil")home();else if(id==="examen")examView();else moduleView(id);}
+window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+route();
+
+})();
+</script>
